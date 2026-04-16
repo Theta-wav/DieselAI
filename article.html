@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading... | DieselAI Hub</title>
+    <meta name="description" content="">
+    <meta property="og:title" content="">
+    <meta property="og:description" content="">
+    <meta property="og:type" content="article">
+    <meta name="robots" content="index, follow">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="brand" style="text-decoration:none;">
+            <span class="brand-icon">🚜</span>
+            <span class="brand-text">DieselAI</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html#articles">Resources</a>
+        </div>
+        <a href="https://thetawave4.gumroad.com/l/kwfbi" target="_blank" class="btn-primary" style="padding: 0.5rem 1.25rem;">Get the Bundle</a>
+    </nav>
+
+    <div class="reader-layout">
+        <!-- Article Reader -->
+        <article class="reader-core">
+            <div id="meta-container" style="margin-bottom: 2rem; border-bottom: 1px solid var(--col-border); padding-bottom: 2rem;">
+                <span id="article-tag" class="card-tag">Loading...</span>
+                <h1 id="article-title" style="font-size: 2.5rem; margin: 0.75rem 0; line-height: 1.1; letter-spacing: -1px;">Loading Article...</h1>
+                <div class="card-footer" style="border: none; padding-top: 0.5rem; justify-content: flex-start; gap: 2rem;">
+                    <span id="article-date"></span>
+                    <span id="article-readTime"></span>
+                </div>
+            </div>
+
+            <div id="markdown-content">
+                <!-- Injected via JS -->
+            </div>
+
+            <!-- Bottom CTA -->
+            <div style="margin-top: 3rem; padding: 2rem; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: var(--radius-lg); text-align: center;">
+                <h3 style="margin-bottom: 0.75rem;">🔥 Want the Full Prompt Pack?</h3>
+                <p style="color: var(--col-text-muted); margin-bottom: 1rem; font-size: 0.95rem;">Get 150+ AI prompts, Notion templates, and workflows for this exact niche.</p>
+                <a id="bottom-cta-link" href="https://thetawave4.gumroad.com/l/kwfbi" target="_blank" class="btn-primary">Get It Now on Gumroad →</a>
+            </div>
+        </article>
+
+        <!-- Sidebar -->
+        <aside class="sidebar-funnel">
+            <div class="sticky-cta">
+                <span class="cta-badge">🎯 Master Bundle</span>
+                <h3>All 100 Niches. One Payment.</h3>
+                <p>15,000+ AI prompts covering every corner of the diesel & trucking industry. Midjourney, ChatGPT, Claude, Notion — all included.</p>
+                <div class="price">$197 <del>$497</del></div>
+                <a href="https://thetawave4.gumroad.com/l/kwfbi" target="_blank" class="btn-primary" style="display: block; text-align: center; width: 100%;">Claim Your Bundle</a>
+            </div>
+        </aside>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 DieselAI Hub | <a href="index.html">← Back to All Articles</a></p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const slug = urlParams.get('slug');
+
+            if (!slug) {
+                document.getElementById('article-title').innerText = "Article Not Found.";
+                document.getElementById('markdown-content').innerHTML = '<p>No article specified. <a href="index.html">Browse all articles →</a></p>';
+                return;
+            }
+
+            try {
+                const response = await fetch('data/articles.json');
+                const articles = await response.json();
+
+                // Find matching article by slug
+                const article = articles.find(a => a.slug === slug);
+
+                if (!article) {
+                    document.getElementById('article-title').innerText = "Article Not Found.";
+                    document.getElementById('markdown-content').innerHTML = `<p>Could not find article "${slug}". <a href="index.html">Browse all articles →</a></p>`;
+                    return;
+                }
+
+                // Update SEO meta
+                document.title = article.title + " | DieselAI Hub";
+                document.querySelector('meta[name="description"]').setAttribute('content', article.excerpt || '');
+                document.querySelector('meta[property="og:title"]').setAttribute('content', article.title);
+                document.querySelector('meta[property="og:description"]').setAttribute('content', article.excerpt || '');
+
+                // Populate UI
+                document.getElementById('article-tag').innerText = article.tag;
+                document.getElementById('article-title').innerText = article.title;
+                document.getElementById('article-date').innerText = article.date || '';
+                document.getElementById('article-readTime').innerText = article.readTime || '';
+
+                // Parse markdown into HTML
+                document.getElementById('markdown-content').innerHTML = marked.parse(article.content || "Content unavailable.");
+
+            } catch (e) {
+                console.error("Reader error: ", e);
+                document.getElementById('markdown-content').innerHTML = "Failed to load article data.";
+            }
+        });
+    </script>
+</body>
+</html>
